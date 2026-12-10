@@ -763,7 +763,7 @@ function GC_open(symbol, spacer, guideId) {
     const clean = _gcCleanSpacer(spacer)
     _GC.current = {
         symbol: symbol, spacer: clean, guideId: guideId || symbol,
-        species: _gcSpecies(), flank: _GC_FLANK_DEFAULT, pendingFlank: null, orientation: "guide",
+        species: (typeof CG_speciesFor === "function" && CG_speciesFor(symbol, clean)) || _gcSpecies(), flank: _GC_FLANK_DEFAULT, pendingFlank: null, orientation: "guide",
         locus: null, site: null, tx: null, bases: null, windowStart: null
     }
     // Primers stay with the guide, so closing the panel to check something

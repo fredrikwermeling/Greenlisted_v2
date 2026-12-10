@@ -14,7 +14,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" media="all" href="index.css?v=17.31">
+    <link rel="stylesheet" media="all" href="index.css?v=17.32">
     <link rel="icon" href="favicon.ico">
     <title>Green Listed</title>
     
@@ -96,10 +96,10 @@
                  width. -->
             <div class="brand" role="img" aria-label="Green Listed — a sgRNA design and CRISPR screen tool">
                 <span class="brandText">
-                    <img class="brandWord" src="logo-word.svg?v=17.31" alt="">
+                    <img class="brandWord" src="logo-word.svg?v=17.32" alt="">
                     <span class="brandTag" aria-hidden="true">&ndash;&nbsp;a sgRNA&nbsp;design/CRISPR&nbsp;screen tool</span>
                 </span>
-                <img class="brandLeaves" src="logo-leaves.png?v=17.31" alt="">
+                <img class="brandLeaves" src="logo-leaves.png?v=17.32" alt="">
             </div>
             <nav>
                 <a href="javascript:void(0)" onclick="INFO_showModal('infoUpdates.html','Updates')">Updates</a>
@@ -437,6 +437,17 @@ Use synonyms: resolves older or alternative names to the one the library uses, s
                 <p id="setsUsedNote" class="setsUsed design-only" style="display:none;"></p>
                 <p id="correlateNote" class="setsUsed design-only" hidden></p>
 
+                <details class="smallPlate design-only customGuide">
+                    <summary class="smallTitle">Add your own sequence (optional)<span class="infoDot" title="Paste a 20 nt sgRNA spacer as DNA or RNA, and the gene and genome it targets. It is added to the results with the same Context view as a library guide. A PAM (NGG) after the spacer is removed for you.">i</span></summary>
+                    <div class="plateContent">
+                        <label>Sequence <input type="text" id="customSeq" placeholder="e.g. GAATTTGAGAAGAAGTATGT" spellcheck="false" autocomplete="off"></label>
+                        <label>Gene <input type="text" id="customGene" placeholder="e.g. RAN" spellcheck="false" autocomplete="off"></label>
+                        <label>Genome <select id="customSpecies"><option value="human">Human (hg38)</option><option value="mouse">Mouse (mm39)</option></select></label>
+                        <button class="validate-btn" onclick="CG_add()">Add sequence</button>
+                        <div id="customGuideList"></div>
+                    </div>
+                </details>
+
                 <div class="smallPlate design-only">
                     <h3 class="smallTitle">Symbols not found<span class="infoDot" title="Symbols that produced no sgRNAs, with the synonym that was tried where one existed.
 
@@ -681,24 +692,24 @@ Use the .xlsx if you plan to open the result in Excel: opening a text file lets 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script>
     </script>
-    <script type="text/javascript" src="library.js?v=17.31"></script>
-    <script type="text/javascript" src="settings.js?v=17.31"></script>
-    <script type="text/javascript" src="grnaService.js?v=17.31"></script>
-    <script type="text/javascript" src="screeningHandler.js?v=17.31"></script>
-    <script type="text/javascript" src="validate.js?v=17.31"></script>
-    <script type="text/javascript" src="upset.js?v=17.31"></script>
-    <script type="text/javascript" src="cnService.js?v=17.31"></script>
-    <script type="text/javascript" src="index.js?v=17.31"></script>
-    <script type="text/javascript" src="fileHandler.js?v=17.31"></script>
-    <script type="text/javascript" src="xlsxWriter.js?v=17.31"></script>
-    <script type="text/javascript" src="helpPopout.js?v=17.31"></script>
-    <script type="text/javascript" src="phone.js?v=17.31"></script>
-    <script type="text/javascript" src="methods.js?v=17.31"></script>
-    <script type="text/javascript" src="downloadPicker.js?v=17.31"></script>
-    <script type="text/javascript" src="gcontext.js?v=17.31"></script>
-    <script type="text/javascript" src="gcexport.js?v=17.31"></script>
-    <script type="text/javascript" src="gcai.js?v=17.31"></script>
-    <script type="text/javascript" src="gclibraries.js?v=17.31"></script>
+    <script type="text/javascript" src="library.js?v=17.32"></script>
+    <script type="text/javascript" src="settings.js?v=17.32"></script>
+    <script type="text/javascript" src="grnaService.js?v=17.32"></script>
+    <script type="text/javascript" src="screeningHandler.js?v=17.32"></script>
+    <script type="text/javascript" src="validate.js?v=17.32"></script>
+    <script type="text/javascript" src="upset.js?v=17.32"></script>
+    <script type="text/javascript" src="cnService.js?v=17.32"></script>
+    <script type="text/javascript" src="index.js?v=17.32"></script>
+    <script type="text/javascript" src="fileHandler.js?v=17.32"></script>
+    <script type="text/javascript" src="xlsxWriter.js?v=17.32"></script>
+    <script type="text/javascript" src="helpPopout.js?v=17.32"></script>
+    <script type="text/javascript" src="phone.js?v=17.32"></script>
+    <script type="text/javascript" src="methods.js?v=17.32"></script>
+    <script type="text/javascript" src="downloadPicker.js?v=17.32"></script>
+    <script type="text/javascript" src="gcontext.js?v=17.32"></script>
+    <script type="text/javascript" src="gcexport.js?v=17.32"></script>
+    <script type="text/javascript" src="gcai.js?v=17.32"></script>
+    <script type="text/javascript" src="gclibraries.js?v=17.32"></script>
 
 </body>
 

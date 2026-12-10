@@ -915,6 +915,7 @@ async function runScreening() {
 
     try {
         searchOutput = await SER_runScreening(settings)
+        if (searchOutput && searchOutput.filteredLibraryMap) CG_merge(searchOutput.filteredLibraryMap, settings)
 
         // Resolve the optional screening cell line and load the copy-number
         // data BEFORE building any output, so the adapter output can carry
@@ -3907,4 +3908,85 @@ function CN_exportResultsPng() {
         URL.revokeObjectURL(url)
     }
     img.src = url
+}
+
+// -----------------------------------------------------------------------------
+// Your own sequences
+// -----------------------------------------------------------------------------
+// A guide typed in by hand, with the gene and genome it was given for. After a
+// run these are merged into the same result map as the library guides, so they
+// sit in the same table and open the same Context view. Context takes its
+// genome from the species given here, not from the library, so a mouse guide
+// in a human library opens the mouse genome.
+var _customGuides = []
+
+// A 20 nt spacer as DNA or RNA. A trailing NGG PAM (23 nt) is dropped, so a
+// sequence copied with its PAM works too.
+function CG_parse(raw) {
+    var s = String(raw || "").toUpperCase().replace(/[\s-]/g, "").replace(/U/g, "T")
+    if (/^[ACGT]{23}$/.test(s) && /[ACGT]GG$/.test(s)) s = s.slice(0, 20)
+    return /^[ACGT]{20}$/.test(s) ? s : null
+}
+
+function CG_add() {
+    const spacer = CG_parse(document.getElementById("customSeq").value)
+    const gene = document.getElementById("customGene").value.trim()
+    const species = document.getElementById("customSpecies").value
+    if (!spacer) {
+        _setStatus("statusSearchSymbolsRows", "Enter a 20 nt sequence of A, C, G, T (or U). A PAM (NGG) after it is fine.")
+        return
+    }
+    if (!gene) {
+        _setStatus("statusSearchSymbolsRows", "Enter the gene the sequence targets.")
+        return
+    }
+    _customGuides.push({ spacer: spacer, gene: gene, species: species })
+    // The gene goes into the symbol box, so Run looks it up with the others.
+    const box = document.getElementById("searchSymbols")
+    if (!SYM_split(box.value).some(x => x.toUpperCase() === gene.toUpperCase())) {
+        box.value = (box.value.trim() ? box.value.trimEnd() + "\n" : "") + gene
+        changeSymbols()
+    }
+    document.getElementById("customSeq").value = ""
+    document.getElementById("customGene").value = ""
+    CG_renderList()
+    _setStatus("statusSearchSymbolsRows", `Added ${gene}. Press Run to see it in the results.`)
+}
+
+function CG_remove(i) {
+    _customGuides.splice(i, 1)
+    CG_renderList()
+}
+
+function CG_renderList() {
+    const el = document.getElementById("customGuideList")
+    if (!el) return
+    el.innerHTML = _customGuides.map((g, i) =>
+        `<div class="customGuideRow"><code>${_escapeHtml(g.spacer)}</code> ${_escapeHtml(g.gene)} (${g.species}) ` +
+        `<button class="validate-btn" onclick="CG_remove(${i})">Remove</button></div>`).join("")
+}
+
+// The genome a custom guide was given for, or null for a library guide.
+function CG_speciesFor(symbol, spacer) {
+    const sym = String(symbol || "").toUpperCase()
+    const hit = _customGuides.find(g => g.gene.toUpperCase() === sym && g.spacer === spacer)
+    return hit ? hit.species : null
+}
+
+// Adds the custom guides to the run's result map. A gene already in the map
+// keeps its library guides, and the custom ones are numbered after them.
+function CG_merge(map, settingsObj) {
+    if (!_customGuides.length) return
+    const width = Math.max(settingsObj.symbolColumn, settingsObj.RNAColumn)
+    for (const g of _customGuides) {
+        const key = Object.keys(map).find(k => k.toUpperCase() === g.gene.toUpperCase()) || g.gene
+        // The symbol as the library writes it on its own rows, so the gene
+        // shows and links (gene effect) the same way as the library guides.
+        const own = map[key] && map[key][0]
+        const row = new Array(width).fill("")
+        row[settingsObj.symbolColumn - 1] = own ? own[settingsObj.symbolColumn - 1] : g.gene
+        row[settingsObj.RNAColumn - 1] = g.spacer
+        if (!map[key]) map[key] = []
+        map[key].push(row)
+    }
 }

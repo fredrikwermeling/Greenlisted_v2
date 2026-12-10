@@ -3079,3 +3079,7 @@ body.modal-open {
 @media only screen and (max-width: 640px) {
     .ensemblNote { display: none; }
 }
+
+.customGuide > summary { cursor: pointer; }
+.customGuideRow { margin: 6px 0; font-size: 0.9rem; }
+.customGuideRow code { font-family: var(--monoFont); }
