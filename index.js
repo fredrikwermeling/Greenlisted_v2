@@ -283,9 +283,9 @@ const _INPUT_PLACEHOLDERS = {
               "2.  Press Run\n" +
               "3.  The results say which libraries each\n" +
               "     sequence is in, and which gene it targets\n\n" +
-              "(20 nt spacers, A/C/G/T only, without the PAM\n" +
-              "and without adapters. One per line, or separated\n" +
-              "by commas, semicolons, tabs or spaces)",
+              "(20 nt spacers, as DNA (A/C/G/T) or RNA (A/C/G/U),\n" +
+              "without the PAM and without adapters. One per line,\n" +
+              "or separated by commas, semicolons, tabs or spaces)",
     cn: "1.  Type or paste one or several gene symbols here\n" +
         "2.  Press Run\n" +
         "3.  The results give each gene's copy number in\n" +
@@ -345,6 +345,7 @@ async function runValidation() {
     await new Promise(r => setTimeout(r, 100))
 
     const species = _validateState.activeSpecies
+    let completed = false
     try {
         for (const sp of VAL_speciesList(species)) {
             const isLoaded = sp === "human" ? _validateState.humanLoaded : _validateState.mouseLoaded
@@ -356,16 +357,19 @@ async function runValidation() {
         }
 
         const rawInput = document.getElementById("searchSymbols").value
+        // A guide is as often written as RNA (U) as DNA (T), and the libraries
+        // are indexed as DNA, so a U is read as the T it stands for. The same
+        // guide typed both ways is one guide.
         const sequences = [...new Set(
             SYM_split(rawInput)
-                .map(s => s.trim().toUpperCase())
+                .map(s => s.trim().toUpperCase().replace(/U/g, "T"))
                 .filter(s => s.length > 0)
         )]
 
-        // Validate: only ACGT characters
+        // Validate: only A, C, G and T (U already read as T)
         const invalidSeqs = sequences.filter(s => !/^[ACGT]+$/.test(s))
         if (invalidSeqs.length > 0) {
-            _setStatus("statusSearch", "Error: Sequences must contain only A, C, G, T characters")
+            _setStatus("statusSearch", "Error: Sequences must contain only A, C, G, T (or U) characters")
             _toggleLigtBox()
             statusText.classList.remove("pulse")
             return
@@ -381,12 +385,14 @@ async function runValidation() {
         const results = VAL_search(sequences)
         _validateState.resultsOutput = VAL_createResultsOutput(results)
         _validateState.notFoundOutput = VAL_createNotFoundOutput(results)
+        _validateState.lastFound = results.found.length
 
         const outputName = document.getElementById("outputFileName").value || "validation"
         _createDownloadLinkRaw(_toCsv(_validateState.resultsOutput), outputName + " Validation Results", document.getElementById("validationDownload"), "text/csv;charset=utf-8", ".csv")
         _createDownloadLinkRaw(_toCsv(_validateState.notFoundOutput), outputName + " Not Found", document.getElementById("validationNotFoundDownload"), "text/csv;charset=utf-8", ".csv")
 
         _setStatus("statusSearch", `Validation complete: ${results.found.length} found, ${results.notFound.length} not found`)
+        completed = true
     } catch (error) {
         console.error("Validation failed:", error)
         _setStatus("statusSearch", "Error: Failed to run validation")
@@ -397,6 +403,14 @@ async function runValidation() {
     document.getElementById("outputTable").style.display = "flex"
     document.getElementById("outputTable").classList.remove("statusFadeOut")
     document.getElementById("outputTable").classList.add("statusFadeIn")
+    // Open the answer, as a design run opens "Oligos to order": the guides that
+    // were found, or the list of those that were not when none were.
+    if (completed) {
+        if (_validateState.lastFound > 0) showValidationOutput()
+        else showValidationNotFoundOutput()
+    }
+    if (typeof PHONE_apply === "function") PHONE_apply()
+    _scrollToOutput()
 }
 
 // `rowExtra` appends columns after the data: one { header, cell(cols) }, or an

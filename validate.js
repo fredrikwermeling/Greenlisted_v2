@@ -13,7 +13,8 @@ var _validateState = {
     activeSpecies: null,      // "human", "mouse" or "both"
     isValidateMode: false,
     resultsOutput: "",
-    notFoundOutput: ""
+    notFoundOutput: "",
+    lastFound: 0              // rows found in the last run; decides which list opens first
 }
 
 async function VAL_loadIndex(species) {
