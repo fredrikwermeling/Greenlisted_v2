@@ -14,7 +14,8 @@ var _validateState = {
     isValidateMode: false,
     resultsOutput: "",
     notFoundOutput: "",
-    lastFound: 0              // rows found in the last run; decides which list opens first
+    lastFound: 0,             // rows found in the last run; decides which list opens first
+    notFoundList: []          // the sequences of the last run that no library holds
 }
 
 async function VAL_loadIndex(species) {
@@ -112,3 +113,49 @@ function VAL_createNotFoundOutput(results) {
     }
     return out
 }
+
+// -----------------------------------------------------------------------------
+// Sequences that no library holds: ask for the gene and genome they were
+// expected in, then look for them there the way Context does.
+// -----------------------------------------------------------------------------
+
+function VGS_panel() {
+    const list = _validateState.notFoundList || []
+    if (!list.length) return ""
+    return `<div class="vgsBox"><p class="vgsNote">These sequences are not in any library. Give the gene and ` +
+        `genome each one was expected in, and the app looks for it in that gene, with an NGG PAM after it, on either strand.</p>` +
+        list.map((seq, i) =>
+            `<div class="vgsRow"><code>${_escapeHtml(seq)}</code> ` +
+            `<input type="text" id="vgsGene${i}" placeholder="gene, e.g. RAN" spellcheck="false" autocomplete="off"> ` +
+            `<select id="vgsSpecies${i}"><option value="human">Human (hg38)</option><option value="mouse">Mouse (mm39)</option></select> ` +
+            `<button class="validate-btn" onclick="VGS_search(${i})">Search gene</button>` +
+            `<div class="vgsResult" id="vgsResult${i}"></div></div>`).join("") +
+        `</div>`
+}
+
+async function VGS_search(i) {
+    const seq = _validateState.notFoundList[i]
+    const gene = document.getElementById(`vgsGene${i}`).value.trim()
+    const species = document.getElementById(`vgsSpecies${i}`).value
+    const out = document.getElementById(`vgsResult${i}`)
+    if (!gene) { out.textContent = "Enter the gene first."; return }
+    out.textContent = `Searching ${gene} in ${species === "mouse" ? "mm39" : "hg38"}…`
+    try {
+        const r = await _gcLocate(species, gene, seq)
+        out.innerHTML = VGS_resultHtml(r, gene, species)
+    } catch (e) {
+        out.textContent = e.message
+    }
+}
+
+function VGS_resultHtml(r, gene, species) {
+    const asm = species === "mouse" ? "mm39" : "hg38"
+    const g = _escapeHtml(gene)
+    if (r.status === "noGene") return `${g} was not found in ${asm} at UCSC. Check the symbol, or try the current one.`
+    if (r.status === "tooLong") return `${g} spans ${((r.span.end - r.span.start) / 1e6).toFixed(1)} Mb, more than this search covers.`
+    if (r.status === "noHit") return `<b>Not found</b> in ${g} (±2 kb, ${asm}) with an NGG PAM on either strand.`
+    const at = r.sites.map(s => `${_escapeHtml(s.chrom)}:${(s.spacerStart + 1).toLocaleString()} (${s.strand})`)
+    if (r.status === "ok") return `<b>Found</b> in ${g} at ${at[0]}, ${asm}, with an NGG PAM.`
+    return `<b>Found ${r.sites.length} times</b> in ${g} (${asm}): ${at.join(", ")}.`
+}
+

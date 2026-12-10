@@ -386,6 +386,7 @@ async function runValidation() {
         _validateState.resultsOutput = VAL_createResultsOutput(results)
         _validateState.notFoundOutput = VAL_createNotFoundOutput(results)
         _validateState.lastFound = results.found.length
+        _validateState.notFoundList = results.notFound
 
         const outputName = document.getElementById("outputFileName").value || "validation"
         _createDownloadLinkRaw(_toCsv(_validateState.resultsOutput), outputName + " Validation Results", document.getElementById("validationDownload"), "text/csv;charset=utf-8", ".csv")
@@ -895,7 +896,8 @@ function copyValidationNotFoundOutput() {
 
 function showValidationNotFoundOutput() {
     _setActiveShow("validationNotFound")
-    _showOutputPane("validationTableDiv").innerHTML = _renderTsvAsTable(_validateState.notFoundOutput)
+    _showOutputPane("validationTableDiv").innerHTML = _renderTsvAsTable(_validateState.notFoundOutput) +
+        (typeof VGS_panel === "function" ? VGS_panel() : "")
 }
 
 async function runScreening() {
