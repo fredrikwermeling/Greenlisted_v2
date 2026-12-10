@@ -3074,3 +3074,8 @@ body.modal-open {
     font-weight: 700;
     text-decoration: underline;
 }
+
+/* Phone: the note that Ensembl IDs can be searched is for the desktop; on a small screen it only crowds the first panel. */
+@media only screen and (max-width: 640px) {
+    .ensemblNote { display: none; }
+}

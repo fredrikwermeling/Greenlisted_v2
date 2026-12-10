@@ -429,7 +429,7 @@ function _createLibraryMap(fileData, symbolColumn, RNAColumn, rankingColumn, syn
     _library.libraryStatus = additionalStatus + `${realSymbolCount} symbols found`
     if (_library.idKeys.size) {
         const example = Object.keys(libraryMap).some(k => k.startsWith("ensmusg")) ? "ENSMUSG00000059552" : "ENSG00000141510"
-        _library.libraryStatus += `<br>Ensembl gene IDs (e.g. ${example}) can be searched too`
+        _library.libraryStatus += `<span class="ensemblNote"><br>Ensembl gene IDs (e.g. ${example}) can be searched too</span>`
     }
     return libraryMap
 }
