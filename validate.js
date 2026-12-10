@@ -15,7 +15,8 @@ var _validateState = {
     resultsOutput: "",
     notFoundOutput: "",
     lastFound: 0,             // rows found in the last run; decides which list opens first
-    notFoundList: []          // the sequences of the last run that no library holds
+    notFoundList: [],         // the sequences of the last run that no library holds
+    vgsSearched: {}           // per not-found sequence, the gene and genome last searched
 }
 
 async function VAL_loadIndex(species) {
@@ -142,10 +143,22 @@ async function VGS_search(i) {
     out.textContent = `Searching ${gene} in ${species === "mouse" ? "mm39" : "hg38"}…`
     try {
         const r = await _gcLocate(species, gene, seq)
-        out.innerHTML = VGS_resultHtml(r, gene, species)
+        _validateState.vgsSearched[i] = { gene: gene, species: species }
+        const found = r.status === "ok" || r.status === "multi"
+        out.innerHTML = VGS_resultHtml(r, gene, species) +
+            (found ? ` <button class="validate-btn" onclick="VGS_inspect(${i})" title="Open the primer design for this sequence in ${_escapeHtml(gene)}: the flank, the cut site, the Primer-BLAST settings and the primers.">Context</button>` : "")
     } catch (e) {
         out.textContent = e.message
     }
+}
+
+// The Context view (primer design) for a sequence no library holds, in the gene
+// and genome it was searched in.
+function VGS_inspect(i) {
+    const seq = _validateState.notFoundList[i]
+    const s = _validateState.vgsSearched[i]
+    if (!seq || !s) return
+    GC_open(s.gene, seq, s.gene, s.species)
 }
 
 function VGS_resultHtml(r, gene, species) {

@@ -759,11 +759,14 @@ function _gcExonSummary(bases, tx) {
 // Modal
 // =============================================================================
 
-function GC_open(symbol, spacer, guideId) {
+// speciesOverride: the genome to look in when the caller names it (a sequence
+// given by hand in Validate sgRNA); otherwise the genome of the library or of
+// the custom guide.
+function GC_open(symbol, spacer, guideId, speciesOverride) {
     const clean = _gcCleanSpacer(spacer)
     _GC.current = {
         symbol: symbol, spacer: clean, guideId: guideId || symbol,
-        species: (typeof CG_speciesFor === "function" && CG_speciesFor(symbol, clean)) || _gcSpecies(), flank: _GC_FLANK_DEFAULT, pendingFlank: null, orientation: "guide",
+        species: speciesOverride || (typeof CG_speciesFor === "function" && CG_speciesFor(symbol, clean)) || _gcSpecies(), flank: _GC_FLANK_DEFAULT, pendingFlank: null, orientation: "guide",
         locus: null, site: null, tx: null, bases: null, windowStart: null
     }
     // Primers stay with the guide, so closing the panel to check something
