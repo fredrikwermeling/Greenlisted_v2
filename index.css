@@ -1071,6 +1071,12 @@ body:not(.validate-mode):not(.cn-mode) #designButton {
    would also resize the output and not-found boxes. */
 #searchSymbols {
     height: 301px;
+    /* The box opens holding four numbered steps and a note. Set solid they
+       read as a block of text to get past; given a line to breathe they read
+       as a short list. Gene symbols typed in later are short too, so the
+       looser leading costs nothing. */
+    line-height: 1.55;
+    padding: 8px 9px;
 }
 
 /* Reserve the one line the controls panel uses for its positive-control
@@ -1080,14 +1086,40 @@ body:not(.validate-mode):not(.cn-mode) #designButton {
     min-height: 1.15rem;
 }
 
-/* The two ways of filling the symbol box, set apart from each other and
-   centered under it — .justifyCenter has no justify-content, so they would
-   otherwise sit hard against the left edge. */
+/* The three ways of filling the symbol box, centered under it as one quiet
+   row of secondary actions. They are set a little smaller than the body text
+   and never break mid-label: at 2.5rem apart in a single column the column
+   was too narrow to hold them, so each link wrapped onto two lines and the
+   row read as six fragments. If the column is narrower still they wrap as
+   whole links instead. */
 .symbolLinks {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 2.5rem;
+    gap: 0.3rem 0.75rem;
+    margin-top: 2px;
+}
+
+.symbolLinks a {
+    white-space: nowrap;
+    font-size: 0.78rem;
+}
+
+/* Update and its count, centered on the same axis as the links above them so
+   the foot of the panel is one column rather than a centered row sitting on a
+   left-aligned one. The count is set quietly: it reports state, and should
+   not compete with the button beside it. */
+.symbolUpdate {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+}
+
+.symbolUpdate #statusSearchSymbolsRows {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--gray-600);
 }
 
 /* Hover explanations, replacing the browser's own tooltip. Same treatment as

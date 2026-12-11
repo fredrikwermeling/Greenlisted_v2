@@ -2629,7 +2629,7 @@ function _placeholderForIds() {
     const base = box.dataset.basePlaceholder
     box.placeholder = (_library.idKeys && _library.idKeys.size)
         ? base.replace("gene symbols here", "gene symbols or Ensembl IDs here")
-              .replace("(One gene symbol per line", "(One gene symbol or ID per line")
+              .replace("One gene symbol per line", "One gene symbol or ID per line")
         : base
 }
 
